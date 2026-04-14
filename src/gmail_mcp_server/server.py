@@ -91,6 +91,9 @@ def main() -> None:
     port = int(os.getenv("PORT", "8001"))
     logger.info(f"Starting Gmail MCP Server (transport={transport})...")
     if transport in ("sse", "streamable-http"):
+        mcp.settings.host = "0.0.0.0"
+        mcp.settings.port = port
+        logger.info(f"Running with {transport} transport on 0.0.0.0:{port}")
         mcp.run(transport=transport)
     else:
         mcp.run()
