@@ -15,7 +15,9 @@ from mcp.server.fastmcp import FastMCP
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-mcp = FastMCP("Gmail MCP Server")
+_transport = os.getenv("MCP_TRANSPORT", "stdio")
+_host = "0.0.0.0" if _transport in ("sse", "streamable-http") else "127.0.0.1"
+mcp = FastMCP("Gmail MCP Server", host=_host)
 
 GMAIL_CLIENT_ID = os.environ["GMAIL_CLIENT_ID"]
 GMAIL_CLIENT_SECRET = os.environ["GMAIL_CLIENT_SECRET"]
@@ -91,7 +93,6 @@ def main() -> None:
     port = int(os.getenv("PORT", "8001"))
     logger.info(f"Starting Gmail MCP Server (transport={transport})...")
     if transport in ("sse", "streamable-http"):
-        mcp.settings.host = "0.0.0.0"
         mcp.settings.port = port
         logger.info(f"Running with {transport} transport on 0.0.0.0:{port}")
         mcp.run(transport=transport)
